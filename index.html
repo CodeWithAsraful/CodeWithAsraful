@@ -1,0 +1,487 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SkillProof — Build Your Future</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+:root {
+  --bg:#f5f7fb; --card:#fff; --text:#172033; --muted:#758096;
+  --primary:#635bff; --border:#e8ebf2; --green:#16a36a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}
+.app{display:flex;min-height:100vh}
+.sidebar{width:235px;background:#fff;border-right:1px solid var(--border);padding:25px 16px;position:fixed;inset:0 auto 0 0;z-index:5}
+.logo{font-size:22px;font-weight:800;margin:4px 10px 35px;color:var(--primary)}
+.logo span{color:var(--text)}
+.nav-label{font-size:11px;color:#9aa2b2;font-weight:700;margin:22px 12px 9px;text-transform:uppercase;letter-spacing:1px}
+.nav-btn{width:100%;border:0;background:transparent;padding:12px 13px;border-radius:10px;text-align:left;color:#667085;margin:3px 0;cursor:pointer;font-weight:600}
+.nav-btn.active,.nav-btn:hover{background:#efefff;color:var(--primary)}
+.main{margin-left:235px;width:calc(100% - 235px);padding:28px 34px 50px}
+.topbar{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;gap:15px}
+.topbar h1{font-size:25px;margin:0}
+.topbar p{color:var(--muted);margin:7px 0 0;font-size:13px}
+.avatar{width:42px;height:42px;border-radius:50%;background:#e9e7ff;color:var(--primary);display:grid;place-items:center;font-weight:800}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:18px}
+.stat small{color:var(--muted);font-weight:600}
+.stat h2{font-size:28px;margin:12px 0 5px}
+.stat p{font-size:12px;color:var(--muted);margin:0}
+.card h3{margin:0 0 16px;font-size:16px}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:15px}
+.section-head h3{margin:0}
+.btn{border:0;border-radius:9px;padding:10px 15px;background:var(--primary);color:#fff;font-weight:600;cursor:pointer}
+.btn:hover{opacity:.9}
+.btn.secondary{background:#f0efff;color:var(--primary)}
+.btn.danger{background:#fff0f0;color:#d44}
+.btn.small{padding:7px 10px;font-size:12px}
+.progress{height:8px;background:#eeeef5;border-radius:20px;overflow:hidden;margin:12px 0}
+.progress div{height:100%;background:var(--primary);border-radius:20px}
+.muted{color:var(--muted);font-size:13px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.item{padding:13px 0;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}
+.tag{display:inline-block;background:#efefff;color:var(--primary);padding:5px 9px;border-radius:20px;font-size:11px;font-weight:700}
+input,textarea,select{width:100%;border:1px solid var(--border);border-radius:9px;padding:11px 12px;background:#fff;outline:none;margin:6px 0 13px}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+label{font-size:12px;font-weight:700;color:#596276}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.task{display:flex;align-items:center;gap:10px}
+.task input{width:17px;margin:0}
+.task.done span{text-decoration:line-through;color:#a1a8b5}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.hero{background:linear-gradient(120deg,#625bff,#8a6cff);color:white;border-radius:17px;padding:25px;margin-bottom:20px}
+.hero h2{font-size:23px;margin:0 0 9px}
+.hero p{font-size:13px;opacity:.9;line-height:1.6}
+.hero .btn{background:white;color:var(--primary)}
+textarea{min-height:100px;resize:vertical}
+@media(max-width:850px){
+ .sidebar{width:70px;padding:20px 8px}
+ .logo{font-size:0;margin:8px 5px 30px}.logo:first-letter{font-size:22px}
+ .nav-label{display:none}
+ .nav-btn{font-size:0;text-align:center;padding:13px 4px}
+ .nav-btn::first-letter{font-size:17px}
+ .main{margin-left:70px;width:calc(100% - 70px);padding:22px 15px}
+ .grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:520px){
+ .grid{grid-template-columns:1fr 1fr;gap:9px}
+ .card{padding:15px}
+ .stat h2{font-size:23px}
+ .topbar h1{font-size:21px}
+ .form-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo">Skill<span>Proof.</span></div>
+  <div class="nav-label">Workspace</div>
+  <button class="nav-btn active" data-page="dashboard">▦ Dashboard</button>
+  <button class="nav-btn" data-page="skills">✦ My Skills</button>
+  <button class="nav-btn" data-page="tasks">✓ Tasks</button>
+  <button class="nav-btn" data-page="projects">▣ Projects</button>
+  <div class="nav-label">Account</div>
+  <button class="nav-btn" data-page="portfolio">◉ Portfolio</button>
+  <button class="nav-btn" data-page="profile">⚙ Profile</button>
+</aside>
+
+<main class="main">
+<header class="topbar">
+  <div><h1 id="pageTitle">Dashboard</h1><p id="pageSubtitle">Track your progress and build your future.</p></div>
+  <div class="avatar" id="avatar">S</div>
+</header>
+
+<section class="page active" id="dashboard">
+  <div class="hero">
+    <h2>Build skills. Show progress.</h2>
+    <p>Your journey matters. Track what you learn, complete your goals and build a portfolio that proves your skills.</p>
+    <button class="btn" onclick="showPage('skills')">Explore my skills →</button>
+  </div>
+  <div class="grid">
+    <div class="card stat"><small>Total Skills</small><h2 id="statSkills">0</h2><p>Skills you're learning</p></div>
+    <div class="card stat"><small>Tasks Completed</small><h2 id="statTasks">0</h2><p>Goals achieved</p></div>
+    <div class="card stat"><small>Projects</small><h2 id="statProjects">0</h2><p>Work you've added</p></div>
+    <div class="card stat"><small>Overall Progress</small><h2 id="statProgress">0%</h2><p>Your learning journey</p></div>
+  </div>
+  <div class="card">
+    <div class="section-head"><h3>Learning progress</h3><span class="tag" id="progressLabel">0% complete</span></div>
+    <div class="progress"><div id="mainProgress" style="width:0%"></div></div>
+    <p class="muted">Keep learning and updating your skills to improve your progress.</p>
+  </div>
+  <div class="card">
+    <div class="section-head"><h3>Recent tasks</h3><button class="btn secondary small" onclick="showPage('tasks')">View all</button></div>
+    <div id="recentTasks"></div>
+  </div>
+</section>
+
+<section class="page" id="skills">
+  <div class="card">
+    <div class="section-head"><h3>Add a new skill</h3></div>
+    <form id="skillForm">
+      <div class="form-grid">
+        <div><label>Skill name</label><input id="skillName" placeholder="e.g. C++" required></div>
+        <div><label>Current level</label><select id="skillLevel"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select></div>
+      </div>
+      <label>Progress (%)</label><input id="skillProgress" type="number" min="0" max="100" value="0" required>
+      <button class="btn">Add Skill</button>
+    </form>
+  </div>
+  <div class="card"><h3>My skills</h3><div id="skillList"></div></div>
+</section>
+
+<section class="page" id="tasks">
+  <div class="card">
+    <h3>Create a task</h3>
+    <form id="taskForm">
+      <label>Task title</label><input id="taskTitle" placeholder="What do you want to complete?" required>
+      <div class="form-grid">
+        <div><label>Category</label><select id="taskCategory"><option>Learning</option><option>Project</option><option>Practice</option><option>Other</option></select></div>
+        <div><label>Due date</label><input id="taskDate" type="date"></div>
+      </div>
+      <button class="btn">Add Task</button>
+    </form>
+  </div>
+  <div class="card"><h3>My tasks</h3><div id="taskList"></div></div>
+</section>
+
+<section class="page" id="projects">
+  <div class="card">
+    <h3>Add a project</h3>
+    <form id="projectForm">
+      <label>Project name</label><input id="projectName" placeholder="e.g. Student Portfolio Website" required>
+      <label>Description</label><textarea id="projectDescription" placeholder="What is this project about?"></textarea>
+      <label>Project link (optional)</label><input id="projectLink" type="url" placeholder="https://...">
+      <button class="btn">Save Project</button>
+    </form>
+  </div>
+  <div class="card"><h3>My projects</h3><div id="projectList"></div></div>
+</section>
+
+<section class="page" id="portfolio">
+  <div class="card">
+    <h3>Your portfolio preview</h3>
+    <div id="portfolioPreview"></div>
+    <button class="btn" onclick="copyPortfolio()">Copy portfolio text</button>
+  </div>
+</section>
+
+<section class="page" id="profile">
+  <div class="card">
+    <h3>My profile</h3>
+    <form id="profileForm">
+      <label>Full name</label><input id="profileName" placeholder="Your name">
+      <label>Headline</label><input id="profileHeadline" placeholder="e.g. Student | Aspiring Developer">
+      <label>About me</label><textarea id="profileAbout" placeholder="Write something about yourself..."></textarea>
+      <label>Email</label><input id="profileEmail" type="email" placeholder="you@example.com">
+      <button class="btn">Save Profile</button>
+    </form>
+  </div>
+</section>
+</main>
+</div>
+
+<script>
+"use strict";
+
+const defaultData = {
+  skills: [],
+  tasks: [],
+  projects: [],
+  profile: {name:"", headline:"", about:"", email:""}
+};
+
+let data = loadData();
+
+function loadData(){
+  try{
+    const saved = localStorage.getItem("skillproof_data");
+    return saved ? {...defaultData, ...JSON.parse(saved)} : structuredClone(defaultData);
+  }catch(error){
+    return JSON.parse(JSON.stringify(defaultData));
+  }
+}
+
+function saveData(){
+  localStorage.setItem("skillproof_data", JSON.stringify(data));
+  renderAll();
+}
+
+function showPage(pageId){
+  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+  document.querySelectorAll(".nav-btn").forEach(button => button.classList.remove("active"));
+
+  const page = document.getElementById(pageId);
+  if(!page) return;
+
+  page.classList.add("active");
+  const button = document.querySelector('[data-page="' + pageId + '"]');
+  if(button) button.classList.add("active");
+
+  const titles = {
+    dashboard:["Dashboard","Track your progress and build your future."],
+    skills:["My Skills","Manage the skills you're learning."],
+    tasks:["My Tasks","Plan your work and complete your goals."],
+    projects:["My Projects","Showcase the work you've created."],
+    portfolio:["My Portfolio","A simple overview of your achievements."],
+    profile:["Profile Settings","Manage your personal information."]
+  };
+
+  document.getElementById("pageTitle").textContent = titles[pageId][0];
+  document.getElementById("pageSubtitle").textContent = titles[pageId][1];
+}
+
+document.querySelectorAll(".nav-btn").forEach(button => {
+  button.addEventListener("click", () => showPage(button.dataset.page));
+});
+
+document.getElementById("skillForm").addEventListener("submit", function(event){
+  event.preventDefault();
+  const name = document.getElementById("skillName").value.trim();
+  const level = document.getElementById("skillLevel").value;
+  const progress = Number(document.getElementById("skillProgress").value);
+
+  if(!name) return;
+  data.skills.push({id:Date.now(), name, level, progress});
+  this.reset();
+  document.getElementById("skillProgress").value = 0;
+  saveData();
+});
+
+document.getElementById("taskForm").addEventListener("submit", function(event){
+  event.preventDefault();
+  const title = document.getElementById("taskTitle").value.trim();
+  if(!title) return;
+
+  data.tasks.push({
+    id:Date.now(),
+    title,
+    category:document.getElementById("taskCategory").value,
+    date:document.getElementById("taskDate").value,
+    done:false
+  });
+  this.reset();
+  saveData();
+});
+
+document.getElementById("projectForm").addEventListener("submit", function(event){
+  event.preventDefault();
+  const name = document.getElementById("projectName").value.trim();
+  if(!name) return;
+
+  data.projects.push({
+    id:Date.now(),
+    name,
+    description:document.getElementById("projectDescription").value.trim(),
+    link:document.getElementById("projectLink").value.trim()
+  });
+  this.reset();
+  saveData();
+});
+
+document.getElementById("profileForm").addEventListener("submit", function(event){
+  event.preventDefault();
+  data.profile = {
+    name:document.getElementById("profileName").value.trim(),
+    headline:document.getElementById("profileHeadline").value.trim(),
+    about:document.getElementById("profileAbout").value.trim(),
+    email:document.getElementById("profileEmail").value.trim()
+  };
+  saveData();
+  alert("Profile saved successfully!");
+});
+
+function deleteItem(type,id){
+  if(!confirm("Are you sure you want to delete this?")) return;
+  data[type] = data[type].filter(item => item.id !== id);
+  saveData();
+}
+
+function toggleTask(id, checked){
+  const task = data.tasks.find(item => item.id === id);
+  if(task) task.done = checked;
+  saveData();
+}
+
+function updateSkillProgress(id,value){
+  const skill = data.skills.find(item => item.id === id);
+  if(skill) skill.progress = Math.max(0,Math.min(100,Number(value)||0));
+  saveData();
+}
+
+function renderSkills(){
+  const container = document.getElementById("skillList");
+  if(data.skills.length === 0){
+    container.innerHTML = '<div class="empty">No skills added yet. Add your first skill above.</div>';
+    return;
+  }
+
+  container.innerHTML = data.skills.map(skill => `
+    <div class="item">
+      <div class="row">
+        <div><strong>${escapeHTML(skill.name)}</strong><p class="muted">${escapeHTML(skill.level)}</p></div>
+        <button class="btn danger small" onclick="deleteItem('skills',${skill.id})">Delete</button>
+      </div>
+      <div class="row"><small class="muted">Progress</small><strong>${skill.progress}%</strong></div>
+      <div class="progress"><div style="width:${skill.progress}%"></div></div>
+      <input aria-label="Update progress for ${escapeHTML(skill.name)}" type="number" min="0" max="100" value="${skill.progress}" onchange="updateSkillProgress(${skill.id},this.value)">
+    </div>
+  `).join("");
+}
+
+function renderTasks(){
+  const container = document.getElementById("taskList");
+  if(data.tasks.length === 0){
+    container.innerHTML = '<div class="empty">No tasks yet. Create your first task above.</div>';
+    return;
+  }
+
+  container.innerHTML = data.tasks.map(task => `
+    <div class="item row">
+      <label class="task ${task.done ? "done" : ""}">
+        <input type="checkbox" ${task.done ? "checked" : ""} onchange="toggleTask(${task.id},this.checked)">
+        <span>${escapeHTML(task.title)}<small class="muted" style="display:block">${escapeHTML(task.category)} ${task.date ? "• " + escapeHTML(task.date) : ""}</small></span>
+      </label>
+      <button class="btn danger small" onclick="deleteItem('tasks',${task.id})">Delete</button>
+    </div>
+  `).join("");
+}
+
+function renderProjects(){
+  const container = document.getElementById("projectList");
+  if(data.projects.length === 0){
+    container.innerHTML = '<div class="empty">No projects added yet.</div>';
+    return;
+  }
+
+  container.innerHTML = data.projects.map(project => `
+    <div class="item">
+      <div class="row"><strong>${escapeHTML(project.name)}</strong>
+      <button class="btn danger small" onclick="deleteItem('projects',${project.id})">Delete</button></div>
+      <p class="muted">${escapeHTML(project.description || "No description added.")}</p>
+      ${project.link ? `<a href="${safeURL(project.link)}" target="_blank" rel="noopener">View project ↗</a>` : ""}
+    </div>
+  `).join("");
+}
+
+function renderDashboard(){
+  const completed = data.tasks.filter(task => task.done).length;
+  const total = data.skills.length + data.tasks.length + data.projects.length;
+  const skillAverage = data.skills.length
+    ? data.skills.reduce((sum,skill) => sum + skill.progress,0) / data.skills.length
+    : 0;
+  const taskRate = data.tasks.length ? completed / data.tasks.length * 100 : 0;
+  const progress = total ? Math.round((skillAverage + taskRate) / 2) : 0;
+
+  document.getElementById("statSkills").textContent = data.skills.length;
+  document.getElementById("statTasks").textContent = completed + "/" + data.tasks.length;
+  document.getElementById("statProjects").textContent = data.projects.length;
+  document.getElementById("statProgress").textContent = progress + "%";
+  document.getElementById("mainProgress").style.width = progress + "%";
+  document.getElementById("progressLabel").textContent = progress + "% complete";
+
+  const recent = document.getElementById("recentTasks");
+  const tasks = data.tasks.slice(-4).reverse();
+
+  recent.innerHTML = tasks.length ? tasks.map(task => `
+    <div class="item row">
+      <span>${escapeHTML(task.title)}</span>
+      <span class="tag">${task.done ? "Completed" : "Pending"}</span>
+    </div>
+  `).join("") : '<div class="empty">Your recent tasks will appear here.</div>';
+}
+
+function renderProfile(){
+  document.getElementById("profileName").value = data.profile.name || "";
+  document.getElementById("profileHeadline").value = data.profile.headline || "";
+  document.getElementById("profileAbout").value = data.profile.about || "";
+  document.getElementById("profileEmail").value = data.profile.email || "";
+  document.getElementById("avatar").textContent = (data.profile.name || "S").charAt(0).toUpperCase();
+}
+
+function renderPortfolio(){
+  const p = data.profile;
+  const container = document.getElementById("portfolioPreview");
+  container.innerHTML = `
+    <h2>${escapeHTML(p.name || "Your Name")}</h2>
+    <p class="muted">${escapeHTML(p.headline || "Your professional headline")}</p>
+    <p>${escapeHTML(p.about || "Add an introduction in your profile settings.")}</p>
+    ${p.email ? `<p class="muted">${escapeHTML(p.email)}</p>` : ""}
+    <h3>Skills</h3>
+    ${data.skills.length ? data.skills.map(s => `<p>${escapeHTML(s.name)} — ${s.progress}%</p>`).join("") : '<p class="muted">No skills added yet.</p>'}
+    <h3>Projects</h3>
+    ${data.projects.length ? data.projects.map(project => `<p><strong>${escapeHTML(project.name)}</strong><br>${escapeHTML(project.description)}</p>`).join("") : '<p class="muted">No projects added yet.</p>'}
+  `;
+}
+
+function copyPortfolio(){
+  const p = data.profile;
+  const text = [
+    p.name || "Your Name",
+    p.headline || "",
+    p.about || "",
+    "Skills:",
+    ...data.skills.map(s => s.name + " (" + s.progress + "%)"),
+    "Projects:",
+    ...data.projects.map(project => project.name + " - " + project.description),
+    p.email || ""
+  ].join("\n");
+
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text)
+      .then(() => alert("Portfolio text copied!"))
+      .catch(() => fallbackCopy(text));
+  }else{
+    fallbackCopy(text);
+  }
+}
+
+function fallbackCopy(text){
+  const area = document.createElement("textarea");
+  area.value = text;
+  document.body.appendChild(area);
+  area.select();
+  try{
+    document.execCommand("copy");
+    alert("Portfolio text copied!");
+  }catch(error){
+    alert("Copy not supported. Please select and copy the text manually.");
+  }
+  area.remove();
+}
+
+function escapeHTML(value){
+  return String(value).replace(/[&<>"']/g, char => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[char]));
+}
+
+function safeURL(value){
+  try{
+    const url = new URL(value);
+    return ["http:","https:"].includes(url.protocol) ? url.href : "#";
+  }catch(error){
+    return "#";
+  }
+}
+
+function renderAll(){
+  renderSkills();
+  renderTasks();
+  renderProjects();
+  renderDashboard();
+  renderProfile();
+  renderPortfolio();
+}
+
+renderAll();
+</script>
+</body>
+</html>
